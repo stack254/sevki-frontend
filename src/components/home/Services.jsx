@@ -1,10 +1,10 @@
-import { FaBox, FaTruck, FaHeadset, FaLock } from 'react-icons/fa';
+import { FaTools, FaTruck, FaHeadset, FaClipboardCheck } from 'react-icons/fa';
 
 const services = [
-  { title: 'Premium Quality', description: 'Carefully selected materials built for comfort and daily wear.', icon: FaBox },
-  { title: 'Fast Delivery', description: 'Quick dispatch so your order arrives when you need it.', icon: FaTruck },
-  { title: 'Sizing Support', description: 'Friendly help with sizing, orders, and exchanges.', icon: FaHeadset },
-  { title: 'Secure Checkout', description: 'Protected payments across mobile money and card options.', icon: FaLock },
+  { title: 'Industrial Range', description: 'Power tools and machinery selected for demanding everyday work.', icon: FaTools },
+  { title: 'Delivery Support', description: 'Practical dispatch and delivery coordination across Kenya.', icon: FaTruck },
+  { title: 'Product Guidance', description: 'Help choosing the right capacity, power and specification for the job.', icon: FaHeadset },
+  { title: 'Assisted Orders', description: 'Confirm availability, delivery and the right ordering channel with our team.', icon: FaClipboardCheck },
 ];
 
 const Services = () => {
@@ -19,7 +19,7 @@ const Services = () => {
                 key={service.title}
                 className="flex items-start gap-4 p-5 rounded-xl bg-gray-50 border border-gray-100"
               >
-                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-900 text-white flex items-center justify-center">
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-500 text-white flex items-center justify-center">
                   <Icon className="w-4 h-4" />
                 </div>
                 <div>

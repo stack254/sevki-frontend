@@ -19,6 +19,10 @@ import { useCart } from "../context/CartContext";
 import { toast } from "react-toastify";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import "react-lazy-load-image-component/src/effects/blur.css";
+import Seo from "./Seo";
+import { formatKes } from "../utils/format";
+import DOMPurify from "dompurify";
+import { getWhatsAppUrl } from "../config/contact";
 
 const ProductDetail = () => {
   const [product, setProduct] = useState(null);
@@ -89,6 +93,7 @@ const ProductDetail = () => {
     : product?.image
     ? [product.image]
     : [];
+  const contactForPrice = Number(product?.price || 0) <= 0;
 
   const nextImage = () => {
     if (images.length > 1) {
@@ -149,8 +154,40 @@ const ProductDetail = () => {
     );
   }
 
+  const plainDescription = product.description
+    ? product.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+    : `${product.name} from Sevco Machinery.`;
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: images[0],
+    description: plainDescription,
+    sku: String(product.id),
+    ...(contactForPrice
+      ? {}
+      : {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "KES",
+            price: Number(product.price).toFixed(2),
+            availability: "https://schema.org/InStock",
+            seller: { "@type": "Organization", name: "Sevco Machinery" },
+            url: new URL(`/products/${product.id}`, window.location.origin).toString(),
+          },
+        }),
+  };
+
   return (
     <div className="bg-white min-h-screen">
+      <Seo
+        title={product.name}
+        description={plainDescription.slice(0, 160)}
+        path={`/products/${product.id}`}
+        image={images[0]}
+        type="product"
+        structuredData={productSchema}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="py-4 sm:py-6">
@@ -178,7 +215,7 @@ const ProductDetail = () => {
           {/* Image Gallery */}
           <div className="relative">
             {/* Main Image */}
-            <div className="relative aspect-[3/4] bg-gray-50 rounded-lg overflow-hidden">
+            <div className="relative aspect-[4/5] bg-stone-50 rounded-lg overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={selectedImage}
@@ -193,7 +230,7 @@ const ProductDetail = () => {
                     alt={`${product.name} - View ${selectedImage + 1}`}
                     effect="blur"
                     wrapperClassName="w-full h-full"
-                    style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                    style={{ objectFit: "contain", width: "100%", height: "100%", padding: "1rem" }}
                   />
                 </motion.div>
               </AnimatePresence>
@@ -292,8 +329,10 @@ const ProductDetail = () => {
 
               {/* Price */}
               <div className="mt-5 pb-6 border-b border-gray-100">
-                <p className="text-2xl sm:text-3xl font-bold text-gray-900">
-                  KES {Number(product.price || 0).toLocaleString()}
+                <p className={`text-2xl sm:text-3xl font-bold ${contactForPrice ? "text-orange-600" : "text-gray-900"}`}>
+                  {contactForPrice
+                    ? "Contact for price"
+                    : formatKes(product.price)}
                 </p>
               </div>
 
@@ -305,12 +344,13 @@ const ProductDetail = () => {
                   </h3>
                   <div
                     className="text-sm text-gray-600 leading-relaxed prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{ __html: product.description }}
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(product.description) }}
                   />
                 </div>
               )}
 
               {/* Quantity Selector */}
+              {!contactForPrice && (
               <div className="mt-6 pb-6 border-b border-gray-100">
                 <h3 className="text-xs font-semibold text-gray-900 uppercase tracking-widest mb-3">
                   Quantity
@@ -341,9 +381,11 @@ const ProductDetail = () => {
                   </button>
                 </div>
               </div>
+              )}
 
               {/* Action Buttons */}
               <div className="mt-6 space-y-3">
+                {!contactForPrice && (
                 <button
                   type="button"
                   onClick={handleAddToCart}
@@ -359,28 +401,29 @@ const ProductDetail = () => {
                   )}
                   {isAddingToCart ? "Adding to Cart..." : "Add to Cart"}
                 </button>
+                )}
 
                 <a
-                  href={`https://wa.me/1234567890?text=I'm%20interested%20in%20ordering%20${encodeURIComponent(
-                    product.name
-                  )}%20(ID:%20${product.id}).%20Price:%20KES%20${Number(
-                    product.price || 0
-                  ).toLocaleString()}.%20Quantity:%20${quantity}`}
+                  href={getWhatsAppUrl(
+                    contactForPrice
+                      ? `Hello Sevco Machinery, I would like the price and availability for ${product.name} (ID: ${product.id}).`
+                      : `I'm interested in ordering ${product.name} (ID: ${product.id}). Price: ${formatKes(product.price)}. Quantity: ${quantity}`
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full bg-[#25D366] text-white rounded-lg py-4 px-6 text-sm font-semibold tracking-wide hover:bg-[#22c55e] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all flex items-center justify-center gap-2"
                 >
                   <FaWhatsapp className="text-base" />
-                  Order via WhatsApp
+                  {contactForPrice ? "Ask Price on WhatsApp" : "Order via WhatsApp"}
                 </a>
               </div>
 
               {/* Trust Badges */}
               <div className="mt-8 grid grid-cols-3 gap-4">
                 {[
-                  { icon: FaTruck, label: "Free Delivery", sub: "Orders over KES 5,000" },
-                  { icon: FaExchangeAlt, label: "Easy Returns", sub: "30-day policy" },
-                  { icon: FaShieldAlt, label: "Secure", sub: "100% authentic" },
+                  { icon: FaTruck, label: "Delivery", sub: "Arranged on confirmation" },
+                  { icon: FaExchangeAlt, label: "Support", sub: "Product guidance" },
+                  { icon: FaShieldAlt, label: "Assisted Ordering", sub: "No online card payment" },
                 ].map(({ icon: Icon, label, sub }) => (
                   <div
                     key={label}
@@ -420,14 +463,15 @@ const ProductDetail = () => {
                   className="group cursor-pointer"
                   onClick={() => navigate(`/products/${item.id}`)}
                 >
-                  <div className="relative aspect-[3/4] bg-gray-100 rounded-lg overflow-hidden mb-3">
+                  <div className="relative aspect-[4/5] bg-stone-100 rounded-lg overflow-hidden mb-3">
                     <LazyLoadImage
                       src={item.image}
                       alt={item.name}
                       effect="blur"
                       wrapperClassName="absolute inset-0"
                       style={{
-                        objectFit: "cover",
+                        objectFit: "contain",
+                        padding: "0.75rem",
                         width: "100%",
                         height: "100%",
                       }}
@@ -437,8 +481,10 @@ const ProductDetail = () => {
                   <h3 className="text-sm font-medium text-gray-900 line-clamp-1 group-hover:text-gray-600 transition-colors">
                     {item.name}
                   </h3>
-                  <p className="text-sm font-semibold text-gray-900 mt-1">
-                    KES {Number(item.price).toLocaleString()}
+                  <p className={`text-sm font-semibold mt-1 ${Number(item.price) <= 0 ? "text-orange-600" : "text-gray-900"}`}>
+                    {Number(item.price) <= 0
+                      ? "Contact for price"
+                      : formatKes(item.price)}
                   </p>
                 </motion.div>
               ))}

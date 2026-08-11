@@ -4,25 +4,25 @@ const testimonials = [
   {
     id: 1,
     content:
-      "The sneaker quality is excellent and delivery was super quick. My size fit perfectly.",
+      "The team helped me compare pump capacities and choose a practical option for our site.",
     author: "Kevin M.",
-    role: "Sneaker Buyer",
+    role: "Site Contractor",
     rating: 5,
   },
   {
     id: 2,
     content:
-      "I ordered two outfits and both looked exactly like the photos. Great shopping experience.",
+      "Clear communication, useful product guidance and a straightforward WhatsApp order process.",
     author: "Sharon W.",
-    role: "Fashion Customer",
+    role: "Workshop Owner",
     rating: 5,
   },
   {
     id: 3,
     content:
-      "Checkout was simple and customer support helped me choose the right size before ordering.",
+      "I found the drill and grinder specifications easy to compare before requesting confirmation.",
     author: "Brian O.",
-    role: "Returning Customer",
+    role: "Maintenance Technician",
     rating: 4,
   },
 ];

@@ -4,6 +4,8 @@ import { useCart } from '../context/CartContext';
 import { FaWhatsapp, FaCheckCircle, FaArrowLeft } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import api from '../utils/api';
+import { formatKes } from '../utils/format';
+import { getWhatsAppUrl } from '../config/contact';
 
 const shippingFields = [
   { key: 'fullName', label: 'Full Name', type: 'text', placeholder: 'John Doe', colSpan: 'full' },
@@ -88,7 +90,6 @@ const Checkout = () => {
           ...shippingDetails,
           shipping_fee: shippingFee,
         },
-        payment_method: 'whatsapp',
         status: 'Pending',
         email: shippingDetails.email,
       };
@@ -96,23 +97,17 @@ const Checkout = () => {
       const response = await api.post('/orders/', orderData);
       setOrder(response.data);
 
-      try {
-        await api.post('/orders/notify-seller/', { orderId: response.data?.id });
-      } catch (notifyError) {
-        console.error('Seller notification failed:', notifyError);
-      }
-
       const orderSummary = `Order Summary:\n\n${cart.items
-        .map((item) => `${item.product.name} x ${item.quantity} - KES ${(item.product.price * item.quantity).toLocaleString()}`)
-        .join('\n')}\n\nSubtotal: KES ${cartTotal.toLocaleString()}\nShipping: ${
-        shippingFee === 0 ? 'Free' : `KES ${shippingFee.toLocaleString()}`
-      }\nTotal: KES ${orderTotal.toLocaleString()}\nOrder ID: #${response.data?.id}\n\nShipping Details:\n${Object.entries(
+        .map((item) => `${item.product.name} x ${item.quantity} - ${formatKes(item.product.price * item.quantity)}`)
+        .join('\n')}\n\nSubtotal: ${formatKes(cartTotal)}\nShipping: ${
+        shippingFee === 0 ? 'Free' : formatKes(shippingFee)
+      }\nTotal: ${formatKes(orderTotal)}\nOrder ID: #${response.data?.id}\n\nShipping Details:\n${Object.entries(
         shippingDetails
       )
         .map(([key, value]) => `${key}: ${value}`)
         .join('\n')}`;
 
-      const whatsappUrl = `https://wa.me/254716487211?text=${encodeURIComponent(orderSummary)}`;
+      const whatsappUrl = getWhatsAppUrl(orderSummary);
       window.open(whatsappUrl, '_blank');
       toast.success('Order captured. Continue on WhatsApp to finalize.');
       handleOrderComplete();
@@ -175,7 +170,10 @@ const Checkout = () => {
               <FaArrowLeft className="h-4 w-4" />
             </button>
           )}
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Checkout (WhatsApp Confirmation)</h1>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Delivery Details</h1>
+            <p className="mt-1 text-sm text-gray-500">Your order is finalized with our team on WhatsApp.</p>
+          </div>
         </div>
 
         <div className="lg:grid lg:grid-cols-12 lg:gap-x-12">
@@ -214,6 +212,7 @@ const Checkout = () => {
                 <div className="bg-gray-50 rounded-xl p-4">
                   <p className="text-sm font-semibold text-gray-900 mb-1">Confirmation channel</p>
                   <p className="text-sm text-gray-600">WhatsApp is mandatory for final confirmation and delivery coordination.</p>
+                  <p className="text-xs text-gray-500 mt-2">No online payment is collected. Our team will confirm availability, delivery and payment instructions with you.</p>
                 </div>
                 <button
                   type="button"
@@ -245,7 +244,7 @@ const Checkout = () => {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 line-clamp-2">{item.product.name}</p>
                       <p className="text-sm text-gray-500 mt-1">
-                        KES {Number(item.product.price * item.quantity).toLocaleString()}
+                        {formatKes(item.product.price * item.quantity)}
                       </p>
                     </div>
                   </div>
@@ -254,15 +253,15 @@ const Checkout = () => {
               <div className="border-t border-gray-200 pt-4 space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Subtotal</span>
-                  <span className="font-medium text-gray-900">KES {Number(cartTotal).toLocaleString()}</span>
+                  <span className="font-medium text-gray-900">{formatKes(cartTotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Shipping</span>
-                  <span className="font-medium text-gray-900">{shippingFee === 0 ? 'Free' : `KES ${shippingFee.toLocaleString()}`}</span>
+                  <span className="font-medium text-gray-900">{shippingFee === 0 ? 'Free' : formatKes(shippingFee)}</span>
                 </div>
                 <div className="border-t border-gray-200 pt-3 flex justify-between">
                   <span className="text-base font-bold text-gray-900">Total</span>
-                  <span className="text-lg font-bold text-gray-900">KES {Number(orderTotal).toLocaleString()}</span>
+                  <span className="text-lg font-bold text-gray-900">{formatKes(orderTotal)}</span>
                 </div>
               </div>
             </div>

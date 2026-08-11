@@ -1,18 +1,21 @@
 import { useState, useEffect, useCallback, memo } from "react";
-import { FaShoppingCart, FaChevronLeft, FaChevronRight, FaSearch, FaTimes, FaSlidersH } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { FaShoppingCart, FaChevronLeft, FaChevronRight, FaSearch, FaTimes, FaSlidersH, FaWhatsapp } from "react-icons/fa";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "../utils/api";
 import { useCart } from "../context/CartContext";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import "react-lazy-load-image-component/src/effects/blur.css";
+import Seo from "./Seo";
+import { formatKes } from "../utils/format";
+import { getWhatsAppUrl } from "../config/contact";
 
-const ProductCard = memo(({ product, onAddToCart, onClick, loading, index }) => {
+const ProductCard = memo(({ product, onAddToCart, loading, index = 0 }) => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg overflow-hidden animate-pulse">
-        <div className="aspect-[3/4] bg-gray-200" />
+        <div className="aspect-[4/5] bg-gray-200" />
         <div className="p-4 space-y-3">
           <div className="h-3 bg-gray-200 rounded w-1/3" />
           <div className="h-4 bg-gray-200 rounded w-3/4" />
@@ -22,6 +25,11 @@ const ProductCard = memo(({ product, onAddToCart, onClick, loading, index }) => 
     );
   }
 
+  const contactForPrice = Number(product.price) <= 0;
+  const whatsappUrl = getWhatsAppUrl(
+    `Hello Sevco Machinery, I would like the price and availability for ${product.name} (ID: ${product.id}).`
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -30,9 +38,10 @@ const ProductCard = memo(({ product, onAddToCart, onClick, loading, index }) => 
       className="group"
     >
       {/* Clickable image area */}
-      <div
-        className="relative aspect-[3/4] bg-gray-100 rounded-xl overflow-hidden mb-3 cursor-pointer"
-        onClick={onClick}
+      <Link
+        to={`/products/${product.id}`}
+        className="relative block aspect-[4/5] bg-stone-100 rounded-xl overflow-hidden mb-3"
+        aria-label={`View ${product.name}`}
       >
         <LazyLoadImage
           src={product.image}
@@ -40,7 +49,7 @@ const ProductCard = memo(({ product, onAddToCart, onClick, loading, index }) => 
           effect="blur"
           threshold={100}
           wrapperClassName="absolute inset-0"
-          style={{ objectFit: "cover", width: "100%", height: "100%" }}
+          style={{ objectFit: "contain", width: "100%", height: "100%", padding: "0.75rem" }}
           className="transition-transform duration-500 group-hover:scale-105"
         />
         {/* Badge */}
@@ -49,7 +58,7 @@ const ProductCard = memo(({ product, onAddToCart, onClick, loading, index }) => 
             New
           </span>
         )}
-      </div>
+      </Link>
 
       {/* Product info */}
       <div className="space-y-1.5">
@@ -58,34 +67,47 @@ const ProductCard = memo(({ product, onAddToCart, onClick, loading, index }) => 
             {product.category?.name || product.category_name}
           </p>
         )}
-        <h3
-          className="text-sm font-medium text-gray-900 line-clamp-1 cursor-pointer hover:text-gray-600 transition-colors"
-          title={product.name}
-          onClick={onClick}
-        >
-          {product.name}
+        <h3 className="text-sm font-medium leading-5 text-gray-900">
+          <Link to={`/products/${product.id}`} className="line-clamp-2 min-h-10 hover:text-orange-600 transition-colors" title={product.name}>
+            {product.name}
+          </Link>
         </h3>
-        <p className="text-sm font-semibold text-gray-900">
-          KES {Number(product.price).toLocaleString()}
+        <p className={`text-sm font-semibold ${contactForPrice ? "text-orange-600" : "text-gray-900"}`}>
+          {contactForPrice ? "Contact for price" : formatKes(product.price)}
         </p>
       </div>
 
-      {/* Always-visible Add to Cart button */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          onAddToCart(product);
-        }}
-        className="mt-3 w-full bg-gray-900 text-white py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide hover:bg-gray-800 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-      >
-        <FaShoppingCart className="h-3 w-3" />
-        Add to Cart
-      </button>
+      {contactForPrice ? (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 w-full bg-[#25D366] text-white py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide hover:bg-[#22c55e] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+        >
+          <FaWhatsapp className="h-3.5 w-3.5" />
+          Ask on WhatsApp
+        </a>
+      ) : (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onAddToCart(product);
+          }}
+          className="mt-3 w-full bg-gray-900 text-white py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide hover:bg-orange-600 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+        >
+          <FaShoppingCart className="h-3 w-3" />
+          Add to Cart
+        </button>
+      )}
     </motion.div>
   );
 });
 
-const ProductList = ({ categoryIds }) => {
+ProductCard.displayName = "ProductCard";
+
+const ProductList = ({ categoryIds, embedded = false, enableSeo = true }) => {
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get("search") || "";
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -94,24 +116,24 @@ const ProductList = ({ categoryIds }) => {
   const [totalCount, setTotalCount] = useState(0);
   const [sortBy, setSortBy] = useState("-created_at");
   const [selectedCategory, setSelectedCategory] = useState(
-    categoryIds ? categoryIds[0] : ""
+    categoryIds?.length ? categoryIds.join(",") : ""
   );
   const [categories, setCategories] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
+  const [searchInput, setSearchInput] = useState(initialSearch);
   const [showFilters, setShowFilters] = useState(false);
   const productsPerPage = 12;
 
   const { addToCart } = useCart();
-  const navigate = useNavigate();
 
   const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       let url = `/products/?page=${currentPage}&limit=${productsPerPage}&ordering=${sortBy}`;
 
       if (searchTerm) {
-        url += `&search=${searchTerm}`;
+        url += `&search=${encodeURIComponent(searchTerm)}`;
       }
 
       if (selectedCategory) {
@@ -136,6 +158,20 @@ const ProductList = ({ categoryIds }) => {
   }, [fetchProducts]);
 
   useEffect(() => {
+    const query = searchParams.get("search") || "";
+    setSearchTerm(query);
+    setSearchInput(query);
+    setCurrentPage(1);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (categoryIds?.length) {
+      setSelectedCategory(categoryIds.join(","));
+      setCurrentPage(1);
+    }
+  }, [categoryIds]);
+
+  useEffect(() => {
     const fetchCategories = async () => {
       try {
         const response = await api.get("/categories/");
@@ -156,7 +192,8 @@ const ProductList = ({ categoryIds }) => {
   };
 
   const handleCategoryChange = (catId) => {
-    setSelectedCategory(catId === selectedCategory ? "" : catId);
+    const normalizedId = String(catId);
+    setSelectedCategory(normalizedId === selectedCategory ? "" : normalizedId);
     setCurrentPage(1);
   };
 
@@ -172,10 +209,6 @@ const ProductList = ({ categoryIds }) => {
       console.error("Error adding product to cart:", error);
       toast.error("Failed to add product to cart. Please try again.");
     }
-  };
-
-  const handleProductClick = (productId) => {
-    navigate(`/products/${productId}`);
   };
 
   const handlePageChange = (newPage) => {
@@ -213,35 +246,26 @@ const ProductList = ({ categoryIds }) => {
     { value: "-name", label: "Z - A" },
   ];
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-500 text-lg">{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-4 text-sm font-medium text-gray-900 underline underline-offset-4 hover:text-gray-600"
-          >
-            Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="bg-white min-h-screen">
+    <div className={`bg-white ${embedded ? "" : "min-h-screen"}`}>
+      {enableSeo && <Seo
+        title={searchTerm ? `${searchTerm} Equipment` : "Industrial Machinery Catalogue"}
+        description="Browse Sevco Machinery power tools, pumps, compressors, food-processing, agricultural and workshop equipment with clear prices and WhatsApp support."
+        path="/products"
+      />}
       {/* Page Header */}
+      {!embedded && (
       <div className="border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">
-            Shop All
+            Industrial Equipment
           </h1>
           <p className="mt-2 text-gray-500 text-sm sm:text-base">
-            Discover our curated collection of fashion, sneakers & accessories.
+            Shop power tools, water pumps and workshop machinery for professional and everyday use.
           </p>
         </div>
       </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Toolbar */}
@@ -253,7 +277,8 @@ const ProductList = ({ categoryIds }) => {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search products..."
+              placeholder="Search drills, saws, grinders, pumps..."
+              aria-label="Search equipment catalogue"
               className="w-full pl-10 pr-9 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent placeholder:text-gray-400"
             />
             {searchInput && (
@@ -261,6 +286,7 @@ const ProductList = ({ categoryIds }) => {
                 type="button"
                 onClick={clearSearch}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label="Clear search"
               >
                 <FaTimes className="h-3 w-3" />
               </button>
@@ -271,6 +297,8 @@ const ProductList = ({ categoryIds }) => {
             {/* Filter toggle (mobile) */}
             <button
               onClick={() => setShowFilters(!showFilters)}
+              aria-expanded={showFilters}
+              aria-controls="mobile-product-filters"
               className={`sm:hidden flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
                 showFilters
                   ? "bg-gray-900 text-white border-gray-900"
@@ -295,8 +323,8 @@ const ProductList = ({ categoryIds }) => {
             </select>
 
             {/* Results count */}
-            <span className="hidden sm:inline text-sm text-gray-400">
-              {totalCount} {totalCount === 1 ? "product" : "products"}
+            <span className="hidden sm:inline text-sm text-gray-400" aria-live="polite">
+              {loading ? "Loading products…" : `${totalCount} ${totalCount === 1 ? "product" : "products"}`}
             </span>
           </div>
         </div>
@@ -326,7 +354,7 @@ const ProductList = ({ categoryIds }) => {
                       key={category.id}
                       onClick={() => handleCategoryChange(category.id)}
                       className={`block w-full text-left px-3 py-2 text-sm rounded-lg transition-colors ${
-                        selectedCategory === category.id
+                        selectedCategory === String(category.id)
                           ? "bg-gray-900 text-white font-medium"
                           : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                       }`}
@@ -353,6 +381,7 @@ const ProductList = ({ categoryIds }) => {
           <AnimatePresence>
             {showFilters && (
               <motion.div
+                id="mobile-product-filters"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
@@ -367,6 +396,7 @@ const ProductList = ({ categoryIds }) => {
                     <button
                       onClick={() => setShowFilters(false)}
                       className="text-gray-400 hover:text-gray-600"
+                      aria-label="Close filters"
                     >
                       <FaTimes className="h-4 w-4" />
                     </button>
@@ -393,7 +423,7 @@ const ProductList = ({ categoryIds }) => {
                           setShowFilters(false);
                         }}
                         className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
-                          selectedCategory === category.id
+                          selectedCategory === String(category.id)
                             ? "bg-gray-900 text-white border-gray-900"
                             : "bg-white text-gray-600 border-gray-200 hover:border-gray-400"
                         }`}
@@ -433,7 +463,9 @@ const ProductList = ({ categoryIds }) => {
                 )}
                 {selectedCategory && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full">
-                    {categories.find((c) => c.id === selectedCategory)?.name || "Category"}
+                    {selectedCategory.includes(",")
+                      ? "All category equipment"
+                      : categories.find((c) => String(c.id) === selectedCategory)?.name || "Category"}
                     <button
                       onClick={() => handleCategoryChange("")}
                       className="text-gray-400 hover:text-gray-600"
@@ -445,7 +477,18 @@ const ProductList = ({ categoryIds }) => {
               </div>
             )}
 
-            {loading ? (
+            {error ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-red-100 bg-red-50 px-6 py-20 text-center" role="alert">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white text-red-500">
+                  <FaTimes className="h-4 w-4" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900">We could not load the catalogue</h3>
+                <p className="mt-2 max-w-md text-sm text-gray-600">Check your connection and try again. You can also contact us on WhatsApp for immediate product help.</p>
+                <button onClick={fetchProducts} className="mt-6 rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-orange-600">
+                  Try again
+                </button>
+              </div>
+            ) : loading ? (
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {[...Array(productsPerPage)].map((_, index) => (
                   <ProductCard key={index} loading={true} />
@@ -476,7 +519,6 @@ const ProductList = ({ categoryIds }) => {
                       product={product}
                       index={index}
                       onAddToCart={handleAddToCart}
-                      onClick={() => handleProductClick(product.id)}
                     />
                   ))}
                 </div>

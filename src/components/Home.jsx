@@ -3,7 +3,11 @@ import { FaWhatsapp } from 'react-icons/fa';
 import Hero from './home/Hero';
 import Services from './home/Services';
 import FeaturedProducts from './home/FeaturedProducts';
+import EquipmentCategories from './home/EquipmentCategories';
 import WhatsAppModal from './WhatsappModal';
+import Seo from './Seo';
+import BuyingGuide from './home/BuyingGuide';
+import { SALES_PHONE_E164 } from '../config/contact';
 
 const Home = () => {
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
@@ -19,9 +23,30 @@ const Home = () => {
 
   return (
     <div className="min-h-screen">
+      <Seo
+        title="Industrial Equipment, Power Tools & Water Pumps"
+        description="Shop power tools, water pumps, workshop, food-processing and agricultural machinery from Sevco Machinery. Compare specifications and order through WhatsApp."
+        path="/"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Sevco Machinery',
+          description: 'Giant dealers in industrial equipment.',
+          url: window.location.origin,
+          telephone: SALES_PHONE_E164,
+          contactPoint: {
+            '@type': 'ContactPoint',
+            telephone: SALES_PHONE_E164,
+            contactType: 'sales',
+            availableLanguage: 'English',
+          },
+        }}
+      />
       <Hero />
+      <EquipmentCategories />
       <Services />
       <FeaturedProducts />
+      <BuyingGuide />
 
       {/* WhatsApp floating button */}
       <div

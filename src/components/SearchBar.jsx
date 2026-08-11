@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { FaSearch, FaSpinner } from 'react-icons/fa';
 import api from '../utils/api';
 
@@ -7,6 +7,25 @@ const SearchBar = ({ onSearchResults }) => {
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
   const [showResults, setShowResults] = useState(false);
+
+  const handleSearch = useCallback(async () => {
+    if (searchTerm.trim() === '') return;
+
+    setIsSearching(true);
+    try {
+      const response = await api.get(`/products/?search=${encodeURIComponent(searchTerm)}`);
+      const results = response.data.results || response.data;
+      setSearchResults(results);
+      setShowResults(true);
+      onSearchResults(results);
+    } catch (error) {
+      console.error('Error searching products:', error);
+      setSearchResults([]);
+      onSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  }, [onSearchResults, searchTerm]);
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
@@ -19,26 +38,7 @@ const SearchBar = ({ onSearchResults }) => {
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm]);
-
-  const handleSearch = async () => {
-    if (searchTerm.trim() === '') return;
-
-    setIsSearching(true);
-    try {
-      const response = await api.get(`/products/?search=${searchTerm}`);
-      const results = response.data.results || response.data;
-      setSearchResults(results);
-      setShowResults(true);
-      onSearchResults(results);
-    } catch (error) {
-      console.error('Error searching products:', error);
-      setSearchResults([]);
-      onSearchResults([]);
-    } finally {
-      setIsSearching(false);
-    }
-  };
+  }, [handleSearch, searchTerm]);
 
   const handleInputChange = (e) => {
     setSearchTerm(e.target.value);
@@ -57,7 +57,7 @@ const SearchBar = ({ onSearchResults }) => {
           type="text"
           value={searchTerm}
           onChange={handleInputChange}
-          placeholder="Search clothes, sneakers, accessories..."
+          placeholder="Search drills, saws, grinders, pumps..."
           className="flex-grow px-2 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <button

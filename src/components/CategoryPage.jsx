@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
-import { FaChevronRight, FaSpinner } from 'react-icons/fa';
+import { FaArrowRight, FaSpinner } from 'react-icons/fa';
 import api from '../utils/api';
 import ProductList from './ProductList';
+import Seo from './Seo';
 
 const CategoryPage = () => {
   const { id } = useParams();
@@ -36,17 +37,18 @@ const CategoryPage = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <FaSpinner className="animate-spin text-4xl text-blue-500" />
+      <div className="flex justify-center items-center min-h-[60vh] bg-stone-50">
+        <FaSpinner className="animate-spin text-3xl text-orange-500" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 my-4" role="alert">
-        <p className="font-bold">Error</p>
-        <p>{error}</p>
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center" role="alert">
+        <p className="text-sm font-bold uppercase tracking-widest text-red-600">Unable to load category</p>
+        <p className="mt-3 text-gray-600">{error}</p>
+        <Link to="/products" className="mt-6 inline-flex rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white">Browse all equipment</Link>
       </div>
     );
   }
@@ -55,8 +57,8 @@ const CategoryPage = () => {
     return (
       <div className="text-center py-8">
         <h2 className="text-2xl font-bold text-gray-800">Category not found</h2>
-        <Link to="/" className="text-blue-500 hover:underline mt-4 inline-block">
-          Return to Home
+        <Link to="/products" className="text-orange-600 hover:underline mt-4 inline-block">
+          Browse all equipment
         </Link>
       </div>
     );
@@ -68,45 +70,50 @@ const CategoryPage = () => {
     : [category.id];
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="bg-white shadow-md rounded-lg p-6 mb-8">
-        <h1 className="text-3xl font-bold mb-4 text-gray-800">{category.name}</h1>
-        <p className="text-gray-600 mb-6">{category.description}</p>
-        
+    <div className="bg-white min-h-screen">
+      <Seo
+        title={`${category.name} Equipment`}
+        description={category.description || `Browse ${category.name} from Sevco Machinery and enquire through WhatsApp.`}
+        path={`/category/${category.id}/${encodeURIComponent(category.name)}`}
+      />
+      <header className="bg-gray-950 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <nav aria-label="Breadcrumb" className="text-xs font-medium text-gray-400 mb-6">
+            <Link to="/" className="hover:text-orange-400">Home</Link>
+            <span className="mx-2">/</span>
+            {category.parent && (
+              <><Link to={`/category/${category.parent.id}`} className="hover:text-orange-400">{category.parent.name}</Link><span className="mx-2">/</span></>
+            )}
+            <span className="text-white">{category.name}</span>
+          </nav>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-500">Equipment category</p>
+          <h1 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight text-white">{category.name}</h1>
+          <p className="mt-4 max-w-2xl text-base sm:text-lg leading-8 text-gray-300">{category.description}</p>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {isParentCategory && category.subcategories && category.subcategories.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-2xl font-semibold mb-4 text-gray-700">Subcategories</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <section className="mb-12">
+            <div className="flex items-end justify-between mb-5">
+              <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">Narrow your search</p><h2 className="mt-1 text-2xl font-bold text-gray-950">Shop by equipment type</h2></div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {category.subcategories.map(subcat => (
                 <Link 
                   key={subcat.id} 
-                  to={`/category/${subcat.id}`}
-                  className="flex items-center p-3 bg-gray-100 rounded-md hover:bg-gray-200 transition duration-300"
+                  to={`/category/${subcat.id}/${encodeURIComponent(subcat.name)}`}
+                  className="group flex items-center justify-between rounded-xl border border-gray-200 bg-stone-50 p-5 hover:border-orange-400 hover:bg-white transition-colors"
                 >
-                  <span className="flex-grow">{subcat.name}</span>
-                  <FaChevronRight className="text-gray-400" />
+                  <span className="font-semibold text-gray-900">{subcat.name}</span>
+                  <FaArrowRight className="text-xs text-gray-400 group-hover:text-orange-600 group-hover:translate-x-1 transition-all" />
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
-
-        <nav className="text-sm breadcrumbs mb-6">
-          <ul className="flex flex-wrap items-center text-gray-500">
-            <li><Link to="/" className="hover:text-blue-500">Home</Link></li>
-            <li className="mx-2">/</li>
-            {category.parent && (
-              <>
-                <li><Link to={`/category/${category.parent.id}`} className="hover:text-blue-500">{category.parent.name}</Link></li>
-                <li className="mx-2">/</li>
-              </>
-            )}
-            <li className="text-gray-700 font-semibold">{category.name}</li>
-          </ul>
-        </nav>
+        <ProductList categoryIds={categoryIds} embedded enableSeo={false} />
       </div>
-
-      <ProductList categoryIds={categoryIds} isParentCategory={isParentCategory} />
     </div>
   );
 };

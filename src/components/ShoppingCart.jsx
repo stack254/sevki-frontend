@@ -2,6 +2,7 @@ import { useCart } from '../context/CartContext';
 import { FaTrash, FaMinus, FaPlus, FaArrowLeft, FaShoppingBag, FaLock } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { formatKes } from '../utils/format';
 
 const ShoppingCart = () => {
   const { cart, removeFromCart, updateQuantity } = useCart();
@@ -116,7 +117,7 @@ const ShoppingCart = () => {
                         {item.product.name}
                       </Link>
                       <p className="mt-1 text-sm font-semibold text-gray-900">
-                        KES {Number(item.product.price || 0).toLocaleString()}
+                        {formatKes(item.product.price)}
                       </p>
                       <div className="mt-3 flex items-center justify-between">
                         <div className="inline-flex items-center border border-gray-200 rounded-lg">
@@ -199,14 +200,14 @@ const ShoppingCart = () => {
                     {/* Price */}
                     <div className="col-span-2 text-right">
                       <span className="text-sm font-medium text-gray-900">
-                        KES {Number(item.product.price || 0).toLocaleString()}
+                        {formatKes(item.product.price)}
                       </span>
                     </div>
 
                     {/* Line Total */}
                     <div className="col-span-2 text-right">
                       <span className="text-sm font-semibold text-gray-900">
-                        KES {Number((item.product.price || 0) * item.quantity).toLocaleString()}
+                        {formatKes((item.product.price || 0) * item.quantity)}
                       </span>
                     </div>
                   </div>
@@ -234,7 +235,7 @@ const ShoppingCart = () => {
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-500">Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})</span>
-                  <span className="font-medium text-gray-900">KES {Number(cartTotal).toLocaleString()}</span>
+                  <span className="font-medium text-gray-900">{formatKes(cartTotal)}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
@@ -242,14 +243,14 @@ const ShoppingCart = () => {
                   {shippingFee === 0 ? (
                     <span className="font-medium text-green-600">Free</span>
                   ) : (
-                    <span className="font-medium text-gray-900">KES {shippingFee.toLocaleString()}</span>
+                    <span className="font-medium text-gray-900">{formatKes(shippingFee)}</span>
                   )}
                 </div>
 
                 {shippingFee > 0 && (
                   <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <p className="text-xs text-gray-500">
-                      Add <span className="font-semibold text-gray-900">KES {(5000 - cartTotal).toLocaleString()}</span> more for free shipping
+                      Add <span className="font-semibold text-gray-900">{formatKes(5000 - cartTotal)}</span> more for free shipping
                     </p>
                     <div className="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                       <div
@@ -264,7 +265,7 @@ const ShoppingCart = () => {
               <div className="border-t border-gray-200 mt-6 pt-6">
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-base font-bold text-gray-900">Total</span>
-                  <span className="text-xl font-bold text-gray-900">KES {Number(orderTotal).toLocaleString()}</span>
+                  <span className="text-xl font-bold text-gray-900">{formatKes(orderTotal)}</span>
                 </div>
 
                 <Link to="/checkout">
@@ -275,7 +276,7 @@ const ShoppingCart = () => {
 
                 <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-gray-400">
                   <FaLock className="h-2.5 w-2.5" />
-                  <span>Secure checkout</span>
+                  <span>Secure order confirmation through WhatsApp</span>
                 </div>
               </div>
             </div>

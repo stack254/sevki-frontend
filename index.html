@@ -2,9 +2,70 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/Designer.png"  alt="S E V K O"/>
+    <link rel="icon" type="image/webp" href="/src/assets/sevco-machinery-logo.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>S E V C O</title>
+    <meta name="description" content="Sevco Machinery supplies industrial equipment, power tools, water pumps and workshop machinery across Kenya." />
+    <meta name="theme-color" content="#111827" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:site_name" content="Sevco Machinery" />
+    <meta property="og:type" content="website" />
+    <title>Sevco Machinery | Industrial Equipment</title>
+    <!-- Meta Pixel: Husqvarna 272XP campaign -->
+    <script>
+      (function () {
+        var campaignPath = window.location.hostname === 'sevco.retailhubpro.com'
+          && window.location.pathname.replace(/\/+$/, '') === '/husqvarna-272xp';
+        if (!campaignPath) return;
+
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+
+        fbq('init', '1025342823730680');
+        fbq('track', 'PageView');
+        fbq('track', 'ViewContent', {
+          content_ids: ['husqvarna-272xp'],
+          content_name: 'Husqvarna 272XP Power Saw',
+          content_type: 'product',
+          value: 55000,
+          currency: 'KES'
+        });
+
+        document.addEventListener('click', function (event) {
+          var link = event.target.closest && event.target.closest('a[href]');
+          if (!link) return;
+
+          if (link.href.indexOf('tel:') === 0) {
+            fbq('track', 'Contact', {
+              content_name: 'Husqvarna 272XP Power Saw',
+              contact_method: 'phone'
+            });
+          } else if (link.href.indexOf('wa.me') !== -1) {
+            fbq('track', 'Contact', {
+              content_name: 'Husqvarna 272XP Power Saw',
+              contact_method: 'whatsapp'
+            });
+          }
+        });
+
+        document.addEventListener('submit', function (event) {
+          if (!event.target.closest || !event.target.closest('#order-272xp')) return;
+          fbq('track', 'Lead', {
+            content_name: 'Husqvarna 272XP Power Saw',
+            value: 55000,
+            currency: 'KES'
+          });
+        });
+      })();
+    </script>
+    <!-- End Meta Pixel -->
   </head>
   <body>
     <div id="root"></div>

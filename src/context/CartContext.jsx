@@ -1,5 +1,28 @@
-import React, { createContext, useState, useEffect, useContext } from "react";
+import { createContext, useState, useEffect, useContext } from "react";
 import api from "../utils/api";
+
+let initialCartRequest = null;
+
+const requestInitialCart = () => {
+  if (!initialCartRequest) {
+    initialCartRequest = api
+      .get("/cart/view_cart/")
+      .finally(() => {
+        initialCartRequest = null;
+      });
+  }
+  return initialCartRequest;
+};
+
+const readSavedCart = () => {
+  try {
+    const savedCart = localStorage.getItem("cart");
+    return savedCart ? JSON.parse(savedCart) : { items: [], total: 0 };
+  } catch {
+    localStorage.removeItem("cart");
+    return { items: [], total: 0 };
+  }
+};
 
 export const CartContext = createContext();
 
@@ -13,26 +36,20 @@ export const useCart = () => {
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(() => {
-    const savedCart = localStorage.getItem("cart");
-    console.log("Initial cart from localStorage:", savedCart);
-    return savedCart ? JSON.parse(savedCart) : { items: [], total: 0 };
+    return readSavedCart();
   });
 
   useEffect(() => {
-    console.log("CartProvider mounted, fetching cart...");
     fetchCart();
   }, []);
 
   useEffect(() => {
-    console.log("Cart updated, saving to localStorage:", cart);
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
   const fetchCart = async () => {
-    console.log("Fetching cart from API...");
     try {
-      const response = await api.get("/cart/view_cart/");
-      console.log("API response:", response.data);
+      const response = await requestInitialCart();
       if (response.data && Array.isArray(response.data.items)) {
         const processedItems = response.data.items.map((item) => ({
           id: item.id,
@@ -50,51 +67,26 @@ export const CartProvider = ({ children }) => {
           0
         );
 
-        console.log("Setting cart from API:", {
-          items: processedItems,
-          total: total,
-        });
         setCart({
           items: processedItems,
           total: total,
         });
       } else {
-        console.log("Invalid or empty cart data from API, using local storage");
-        const savedCart = localStorage.getItem("cart");
-        if (savedCart) {
-          console.log("Using saved cart from localStorage:", savedCart);
-          setCart(JSON.parse(savedCart));
-        } else {
-          console.log("No saved cart in localStorage, setting empty cart");
-          setCart({ items: [], total: 0 });
-        }
+        setCart(readSavedCart());
       }
     } catch (error) {
       console.error("Error fetching cart:", error);
-      console.log("Using local storage due to API error");
-      const savedCart = localStorage.getItem("cart");
-      if (savedCart) {
-        console.log("Using saved cart from localStorage:", savedCart);
-        setCart(JSON.parse(savedCart));
-      } else {
-        console.log("No saved cart in localStorage, setting empty cart");
-        setCart({ items: [], total: 0 });
-      }
+      setCart(readSavedCart());
     }
   };
   const addToCart = async (productId, quantity) => {
     try {
-      console.log(
-        `Adding product ${productId} to cart with quantity ${quantity}`
-      );
       const response = await api.post("/cart/add_to_cart/", {
         product_id: productId,
         quantity,
       });
 
       if (response.data) {
-        console.log("Add to cart response:", response.data);
-
         setCart((prevCart) => {
           const updatedItems = [...prevCart.items];
           const existingItemIndex = updatedItems.findIndex(
@@ -146,7 +138,6 @@ export const CartProvider = ({ children }) => {
     } catch (error) {
       console.error("Error adding product to cart:", error);
       if (error.response) {
-        console.error("Response data:", error.response.data);
         return {
           success: false,
           message:
@@ -159,8 +150,6 @@ export const CartProvider = ({ children }) => {
 
   const updateQuantity = async (itemId, newQuantity) => {
     try {
-      console.log(`Updating item ${itemId} quantity to ${newQuantity}`);
-
       if (newQuantity <= 0) {
         return await removeFromCart(itemId);
       }
@@ -170,8 +159,6 @@ export const CartProvider = ({ children }) => {
       });
       
       if (response.data && Array.isArray(response.data.items)) {
-        console.log('Update quantity response:', response.data);
-        
         setCart(prevCart => {
           const updatedItems = prevCart.items.map(item => {
             const updatedItem = response.data.items.find(i => i.id === item.id);
@@ -209,14 +196,10 @@ export const CartProvider = ({ children }) => {
  
   const removeFromCart = async (itemId) => {
     try {
-      console.log('Removing item from cart:', itemId);
-      
       // First check if the item exists in our local cart state
       const itemExists = cart.items.some(item => item.id === itemId);
       
       if (!itemExists) {
-        console.error('Item not found in local cart state:', itemId);
-        console.log('Current cart items:', cart.items.map(item => item.id));
         throw new Error('Item not found in cart');
       }
       
@@ -224,8 +207,6 @@ export const CartProvider = ({ children }) => {
       const response = await api.post('/cart/remove_from_cart/', {
         item_id: itemId
       });
-      
-      console.log('Remove from cart response:', response.data);
       
       // Update the local cart state based on the response
       if (response.data && Array.isArray(response.data.items)) {
@@ -266,16 +247,7 @@ export const CartProvider = ({ children }) => {
       return { success: true, message: 'Item removed from cart successfully' };
     } catch (error) {
       console.error('Error removing from cart:', error);
-      if (error.response) {
-        console.error('Response data:', error.response.data);
-        console.error('Response status:', error.response.status);
-        console.error('Response headers:', error.response.headers);
-      } else if (error.request) {
-        console.error('No response received:', error.request);
-      } else {
-        console.error('Error setting up request:', error.message);
-      }
-      
+
       // Even if the API call fails, update the local cart state
       setCart(prevCart => {
         const updatedItems = prevCart.items.filter(item => item.id !== itemId);
@@ -295,7 +267,6 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = async () => {
     try {
-      console.log('Clearing cart');
       await api.delete('/cart/clear_cart/');
       const emptyCart = { items: [], total: 0 };
       setCart(emptyCart);
