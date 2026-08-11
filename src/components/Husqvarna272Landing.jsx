@@ -20,8 +20,6 @@ import {
 
 const PRICE = 55000;
 const PRICE_LABEL = 'KSh 55,000';
-const WHATSAPP_MESSAGE = 'Hello SEVCO Machinery, I’m interested in the Husqvarna 272XP Special Offer at KES 55,000. Is it still available?';
-const WHATSAPP_URL = getWhatsAppUrl(WHATSAPP_MESSAGE);
 
 const counties = [
   'Baringo', 'Bomet', 'Bungoma', 'Busia', 'Elgeyo-Marakwet', 'Embu', 'Garissa',
@@ -78,12 +76,9 @@ const OfferBanner = () => (
         <p className="mt-4 max-w-xl text-base font-medium leading-7 text-gray-700">
           Professional 72.2 cc cutting power with a supplied 24-inch bar. Call SEVCO to confirm the offer, package contents and delivery cost.
         </p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-6">
           <a href={SALES_TEL_HREF} className="inline-flex min-h-14 items-center justify-center gap-3 rounded-lg bg-orange-600 px-7 text-lg font-extrabold text-white shadow-lg shadow-orange-900/15 hover:bg-orange-700">
             <FaPhoneAlt /> Call now · {SALES_PHONE_DISPLAY}
-          </a>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-lg border-2 border-gray-300 bg-white px-5 text-base font-bold text-gray-800 hover:border-green-600 hover:text-green-700">
-            <FaWhatsapp className="text-xl text-green-600" /> WhatsApp
           </a>
         </div>
       </div>
@@ -211,20 +206,12 @@ const Husqvarna272Landing = () => {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6">
               <a
                 href={SALES_TEL_HREF}
-                className="inline-flex min-h-16 flex-[1.25] items-center justify-center gap-3 rounded-lg bg-orange-600 px-8 text-lg font-extrabold text-white shadow-lg shadow-orange-900/20 hover:bg-orange-700"
+                className="inline-flex min-h-16 items-center justify-center gap-3 rounded-lg bg-orange-600 px-8 text-lg font-extrabold text-white shadow-lg shadow-orange-900/20 hover:bg-orange-700"
               >
                 <FaPhoneAlt /> Call now · {SALES_PHONE_DISPLAY}
-              </a>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-14 items-center justify-center gap-3 rounded-lg border-2 border-gray-300 bg-white px-7 text-base font-bold text-gray-800 hover:border-green-600 hover:text-green-700"
-              >
-                <FaWhatsapp className="text-xl text-green-600" /> Ask on WhatsApp
               </a>
             </div>
           </div>
@@ -328,7 +315,7 @@ const Husqvarna272Landing = () => {
             <div className="border-b border-gray-200 bg-gray-50 p-6 sm:p-8 lg:border-b-0 lg:border-r">
               <p className="text-sm font-extrabold uppercase tracking-wider text-orange-600">Request the Husqvarna 272XP</p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">{PRICE_LABEL}</h2>
-              <p className="mt-4 text-sm leading-6 text-gray-600">Send your delivery details through WhatsApp. SEVCO will confirm availability, package contents and delivery cost before you commit.</p>
+              <p className="mt-4 text-sm leading-6 text-gray-600">Enter your delivery details to place an order request. SEVCO will confirm availability, package contents and delivery cost before you commit.</p>
               <a href={SALES_TEL_HREF} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 text-base font-extrabold text-white hover:bg-orange-700"><FaPhoneAlt /> Call {SALES_PHONE_DISPLAY}</a>
             </div>
 
@@ -355,9 +342,9 @@ const Husqvarna272Landing = () => {
                 </label>
               </div>
               <button type="submit" className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-lg bg-green-600 px-7 text-base font-extrabold text-white hover:bg-green-700">
-                <FaWhatsapp className="text-xl" /> Send request on WhatsApp
+                <FaWhatsapp className="text-xl" /> Place Order
               </button>
-              <p className="mt-3 text-center text-xs leading-5 text-gray-500">Your details are added to a WhatsApp message. No payment is collected through this form.</p>
+              <p className="mt-3 text-center text-xs leading-5 text-gray-500">Your order details open in WhatsApp for confirmation. No payment is collected through this form.</p>
             </form>
           </div>
         </div>
@@ -399,9 +386,8 @@ const Husqvarna272Landing = () => {
             <p className="mt-3 max-w-md text-sm leading-6 text-gray-400">Machinery and practical buying support for farms, workshops and businesses across Kenya.</p>
             <p className="mt-2 text-sm font-semibold text-gray-300">Ronald Ngala Street, Nairobi</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div>
             <a href={SALES_TEL_HREF} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-600 px-6 font-extrabold text-white hover:bg-orange-700"><FaPhoneAlt /> Call Now · {SALES_PHONE_DISPLAY}</a>
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-gray-700 px-6 font-bold text-white hover:border-green-500">WhatsApp Us</a>
           </div>
         </div>
         <div className="border-t border-gray-800">
@@ -413,9 +399,8 @@ const Husqvarna272Landing = () => {
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-orange-200 bg-white px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-[1.45fr_0.85fr] gap-3">
-          <a href={SALES_TEL_HREF} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 text-base font-extrabold text-white shadow-md"><FaPhoneAlt /> Call Now</a>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg border-2 border-gray-300 bg-white px-3 text-sm font-bold text-gray-800" aria-label="WhatsApp SEVCO about the Husqvarna 272XP"><FaWhatsapp className="text-lg text-green-600" /> WhatsApp</a>
+        <div className="mx-auto max-w-lg">
+          <a href={SALES_TEL_HREF} className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 text-base font-extrabold text-white shadow-md"><FaPhoneAlt /> Call Now</a>
         </div>
       </div>
     </div>
