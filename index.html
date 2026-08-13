@@ -48,9 +48,8 @@
               contact_method: 'phone'
             });
           } else if (link.href.indexOf('wa.me') !== -1) {
-            fbq('track', 'Contact', {
-              content_name: 'Husqvarna 272XP Power Saw',
-              contact_method: 'whatsapp'
+            fbq('trackCustom', 'WhatsAppClick', {
+              content_name: 'Husqvarna 272XP Power Saw'
             });
           }
         });
