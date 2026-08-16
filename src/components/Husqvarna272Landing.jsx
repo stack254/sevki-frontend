@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaArrowRight,
@@ -12,14 +12,17 @@ import actionCut from '../assets/husqvarna-272xp-action-cut.webp';
 import actionLog from '../assets/husqvarna-272xp-action-log.webp';
 import specialOfferCall from '../assets/husqvarna-272xp-special-offer-call.webp';
 import sevcoLogo from '../assets/sevco-machinery-logo.webp';
-import {
-  SALES_PHONE_DISPLAY,
-  SALES_TEL_HREF,
-  getWhatsAppUrl,
-} from '../config/contact';
 
 const PRICE = 55000;
 const PRICE_LABEL = 'KSh 55,000';
+const CAMPAIGN_PHONE_E164 = '+254797791724';
+const CAMPAIGN_PHONE_DISPLAY = '+254 797 791 724';
+const CAMPAIGN_TEL_HREF = `tel:${CAMPAIGN_PHONE_E164}`;
+
+const getCampaignWhatsAppUrl = (message = '') => {
+  const baseUrl = `https://wa.me/${CAMPAIGN_PHONE_E164.replace('+', '')}`;
+  return message ? `${baseUrl}?text=${encodeURIComponent(message)}` : baseUrl;
+};
 
 const counties = [
   'Baringo', 'Bomet', 'Bungoma', 'Busia', 'Elgeyo-Marakwet', 'Embu', 'Garissa',
@@ -64,7 +67,99 @@ const faqs = [
   ['What should I confirm before ordering?', 'Confirm the bar length, chain type, package contents, availability, delivery fee and safe operating requirements with the sales team.'],
 ];
 
-const OfferBanner = () => (
+const CallButton = ({ onClick, children, className }) => (
+  <button type="button" onClick={onClick} className={className}>
+    <FaPhoneAlt /> {children}
+  </button>
+);
+
+const CallConfirmationDialog = ({ isOpen, onClose, onConfirm }) => {
+  const dialogRef = useRef(null);
+  const confirmRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    confirmRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusable = dialogRef.current?.querySelectorAll('a[href], button:not([disabled])');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-gray-950/65 p-4 sm:items-center"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="call-dialog-title"
+        aria-describedby="call-dialog-description"
+        className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl sm:p-7"
+      >
+        <h2 id="call-dialog-title" className="text-2xl font-extrabold tracking-tight text-gray-950">Call Sevco Machinery?</h2>
+        <p id="call-dialog-description" className="mt-3 text-base leading-7 text-gray-600">
+          You are about to call Sevco Machinery regarding the Husqvarna 272XP at {PRICE_LABEL}.
+        </p>
+        <p className="mt-4 text-xl font-extrabold text-[#06233f]">{CAMPAIGN_PHONE_DISPLAY}</p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <a
+            ref={confirmRef}
+            href={CAMPAIGN_TEL_HREF}
+            onClick={onConfirm}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 font-extrabold text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
+          >
+            <FaPhoneAlt /> Call Sevco
+          </a>
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-12 rounded-lg border-2 border-gray-300 px-5 font-bold text-gray-800 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const OfferBanner = ({ onRequestCall }) => (
   <section className="border-b border-orange-100 bg-[#fff9f1]" aria-label="Husqvarna 272XP special offer">
     <div className="mx-auto grid max-w-[1500px] items-center gap-7 px-4 py-9 sm:px-6 sm:py-11 lg:grid-cols-[0.82fr_1.18fr] lg:gap-8 lg:px-8 lg:py-12">
       <div>
@@ -77,18 +172,15 @@ const OfferBanner = () => (
           Professional 72.2 cc cutting power with a supplied 24-inch bar. Call SEVCO to confirm the offer, package contents and delivery cost.
         </p>
         <div className="mt-6">
-          <a href={SALES_TEL_HREF} className="inline-flex min-h-14 items-center justify-center gap-3 rounded-lg bg-orange-600 px-7 text-lg font-extrabold text-white shadow-lg shadow-orange-900/15 hover:bg-orange-700">
-            <FaPhoneAlt /> Call now · {SALES_PHONE_DISPLAY}
-          </a>
+          <CallButton onClick={onRequestCall} className="inline-flex min-h-14 items-center justify-center gap-3 rounded-lg bg-orange-600 px-7 text-lg font-extrabold text-white shadow-lg shadow-orange-900/15 hover:bg-orange-700">
+            Call Us
+          </CallButton>
         </div>
       </div>
 
       <div className="group w-full overflow-hidden rounded-xl border border-orange-200 bg-white shadow-xl shadow-orange-900/10">
         <a href="#order-272xp" className="block" aria-label={`Go to the order-request form for the Husqvarna 272XP special offer at ${PRICE_LABEL}`}>
           <img src={specialOfferCall} alt="Husqvarna 272XP special offer at KSh 55,000" width="2172" height="724" fetchPriority="high" className="block aspect-[3/1] w-full bg-white object-contain p-2 transition-opacity hover:opacity-95" />
-        </a>
-        <a href={SALES_TEL_HREF} className="flex min-h-14 items-center justify-center gap-3 bg-orange-600 px-5 text-center text-base font-extrabold text-white transition-colors hover:bg-orange-700">
-          <FaPhoneAlt /> Call now · {SALES_PHONE_DISPLAY}
         </a>
       </div>
     </div>
@@ -97,23 +189,43 @@ const OfferBanner = () => (
 
 const Husqvarna272Landing = () => {
   const [showVideo, setShowVideo] = useState(false);
+  const [showCallDialog, setShowCallDialog] = useState(false);
+
+  const closeCallDialog = () => setShowCallDialog(false);
+
+  const handleConfirmedCall = () => {
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'Contact', {
+        content_name: 'Husqvarna 272XP Power Saw',
+        contact_method: 'phone',
+      });
+    }
+    setShowCallDialog(false);
+  };
 
   const handleOrderRequest = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const message = [
-      'Hello SEVCO Machinery, I’m interested in the Husqvarna 272XP Power Saw.',
+      '*HUSQVARNA 272XP ORDER REQUEST*',
       '',
-      `Offer price: ${PRICE_LABEL}`,
-      `Name: ${data.get('name')}`,
-      `County: ${data.get('county')}`,
-      `Town / area: ${data.get('town')}`,
-      `More details: ${data.get('details') || 'Not provided'}`,
+      '*Product*',
+      'Husqvarna 272XP Power Saw',
+      `Offer price: *${PRICE_LABEL}*`,
       '',
-      'Please confirm availability, package contents and delivery cost.',
+      '*Customer details*',
+      `• Name: ${data.get('name')}`,
+      `• County: ${data.get('county')}`,
+      `• Town / area: ${data.get('town')}`,
+      `• More details: ${data.get('details') || 'Not provided'}`,
+      '',
+      '*Please confirm:*',
+      '• Current availability',
+      '• Package contents',
+      '• Delivery cost',
     ].join('\n');
 
-    window.open(getWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
+    window.open(getCampaignWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -144,17 +256,15 @@ const Husqvarna272Landing = () => {
         <div>
           <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
             <img src={sevcoLogo} alt="Sevco Machinery" className="h-10 w-auto sm:h-11" />
-            <div>
-              <a
-                href={SALES_TEL_HREF}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-orange-600 px-4 text-sm font-extrabold text-white transition-colors hover:bg-orange-500 sm:px-6"
-              >
-                <FaPhoneAlt /> Call now <span className="hidden sm:inline">· {SALES_PHONE_DISPLAY}</span>
-              </a>
-            </div>
+            <CallButton
+              onClick={() => setShowCallDialog(true)}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-orange-300/40 bg-orange-500 px-4 text-sm font-extrabold text-white shadow-lg shadow-orange-950/25 transition-all hover:-translate-y-0.5 hover:bg-orange-400 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-950 sm:px-6"
+            >
+              Contact Us
+            </CallButton>
           </div>
         </div>
-        <OfferBanner />
+        <OfferBanner onRequestCall={() => setShowCallDialog(true)} />
       </header>
 
       <aside className="border-b border-gray-200 bg-white" aria-label="Purchase benefits">
@@ -205,15 +315,6 @@ const Husqvarna272Landing = () => {
                 <img src={actionLog} alt="Husqvarna 272XP at a forestry work site" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               </div>
             </div>
-
-            <div className="mt-6">
-              <a
-                href={SALES_TEL_HREF}
-                className="inline-flex min-h-16 items-center justify-center gap-3 rounded-lg bg-orange-600 px-8 text-lg font-extrabold text-white shadow-lg shadow-orange-900/20 hover:bg-orange-700"
-              >
-                <FaPhoneAlt /> Call now · {SALES_PHONE_DISPLAY}
-              </a>
-            </div>
           </div>
         </div>
       </section>
@@ -258,7 +359,6 @@ const Husqvarna272Landing = () => {
           <div>
               <h2 className="text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl">Watch it work</h2>
               <p className="mt-3 text-base leading-7 text-gray-600">See the machine’s size and cutting character before speaking with the sales team.</p>
-              <a href={SALES_TEL_HREF} className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-orange-700 underline underline-offset-4"><FaPhoneAlt /> Call the sales team</a>
           </div>
           <div>
             <div className="aspect-video overflow-hidden bg-gray-900">
@@ -295,7 +395,7 @@ const Husqvarna272Landing = () => {
           </div>
           <ol className="mt-7 grid gap-4 md:grid-cols-3">
             {[
-              ['1', 'Call SEVCO', `Call ${SALES_PHONE_DISPLAY} to confirm the offer and current stock.`],
+              ['1', 'Call SEVCO', `Call ${CAMPAIGN_PHONE_DISPLAY} to confirm the offer and current stock.`],
               ['2', 'Confirm everything', 'Share your county and nearest town. SEVCO confirms package contents and delivery cost.'],
               ['3', 'Receive your machine', 'Delivery is arranged after confirmation. Payment is made on delivery.'],
             ].map(([number, title, text]) => (
@@ -316,7 +416,7 @@ const Husqvarna272Landing = () => {
               <p className="text-sm font-extrabold uppercase tracking-wider text-orange-600">Request the Husqvarna 272XP</p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight text-gray-950">{PRICE_LABEL}</h2>
               <p className="mt-4 text-sm leading-6 text-gray-600">Enter your delivery details to place an order request. SEVCO will confirm availability, package contents and delivery cost before you commit.</p>
-              <a href={SALES_TEL_HREF} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 text-base font-extrabold text-white hover:bg-orange-700"><FaPhoneAlt /> Call {SALES_PHONE_DISPLAY}</a>
+              <CallButton onClick={() => setShowCallDialog(true)} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 text-base font-extrabold text-white hover:bg-orange-700">Call Us</CallButton>
             </div>
 
             <form onSubmit={handleOrderRequest} className="p-6 sm:p-7">
@@ -386,9 +486,6 @@ const Husqvarna272Landing = () => {
             <p className="mt-3 max-w-md text-sm leading-6 text-gray-400">Machinery and practical buying support for farms, workshops and businesses across Kenya.</p>
             <p className="mt-2 text-sm font-semibold text-gray-300">Ronald Ngala Street, Nairobi</p>
           </div>
-          <div>
-            <a href={SALES_TEL_HREF} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-600 px-6 font-extrabold text-white hover:bg-orange-700"><FaPhoneAlt /> Call Now · {SALES_PHONE_DISPLAY}</a>
-          </div>
         </div>
         <div className="border-t border-gray-800">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
@@ -400,9 +497,15 @@ const Husqvarna272Landing = () => {
 
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-orange-200 bg-white px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] lg:hidden">
         <div className="mx-auto max-w-lg">
-          <a href={SALES_TEL_HREF} className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 text-base font-extrabold text-white shadow-md"><FaPhoneAlt /> Call Now</a>
+          <CallButton onClick={() => setShowCallDialog(true)} className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-5 text-base font-extrabold text-white shadow-md">Call Us</CallButton>
         </div>
       </div>
+
+      <CallConfirmationDialog
+        isOpen={showCallDialog}
+        onClose={closeCallDialog}
+        onConfirm={handleConfirmedCall}
+      />
     </div>
   );
 };
