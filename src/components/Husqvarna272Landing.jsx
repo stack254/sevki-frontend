@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   FaArrowRight,
   FaPhoneAlt,
@@ -187,7 +186,7 @@ const OfferBanner = ({ onRequestCall }) => (
   </section>
 );
 
-const Husqvarna272Landing = () => {
+const Husqvarna272Landing = ({ canonicalPath = '/husqvarna-272xp', shopBaseUrl = '' }) => {
   const [showVideo, setShowVideo] = useState(false);
   const [showCallDialog, setShowCallDialog] = useState(false);
 
@@ -233,7 +232,7 @@ const Husqvarna272Landing = () => {
       <Seo
         title="Heavy-Duty Husqvarna 272XP Power Saw from Brazil — Special Offer KES 55,000"
         description="Special offer: order the Husqvarna 272XP heavy-duty power saw from Brazil from Sevco Machinery for KES 55,000. Delivery support available across Kenya."
-        path="/husqvarna-272xp"
+        path={canonicalPath}
         image={heroEquipment}
         type="product"
         structuredData={{
@@ -247,7 +246,7 @@ const Husqvarna272Landing = () => {
             '@type': 'Offer',
             priceCurrency: 'KES',
             price: String(PRICE),
-            url: new URL('/husqvarna-272xp', window.location.origin).toString(),
+            url: new URL(canonicalPath, window.location.origin).toString(),
           },
         }}
       />
@@ -473,9 +472,9 @@ const Husqvarna272Landing = () => {
             <h2 className="text-xl font-bold text-gray-950">Need a different machine?</h2>
             <p className="mt-2 text-sm leading-6 text-gray-600">Browse water pumps, power tools, workshop equipment and other machinery.</p>
           </div>
-          <Link to="/products" className="inline-flex min-h-[52px] w-full flex-none items-center justify-center gap-3 rounded-lg border-2 border-gray-300 px-6 font-bold text-gray-900 hover:border-orange-500 hover:text-orange-700 sm:w-auto">
+          <a href={`${shopBaseUrl}/products`} className="inline-flex min-h-[52px] w-full flex-none items-center justify-center gap-3 rounded-lg border-2 border-gray-300 px-6 font-bold text-gray-900 hover:border-orange-500 hover:text-orange-700 sm:w-auto">
             Go to shop <FaArrowRight className="text-sm" />
-          </Link>
+          </a>
         </div>
       </section>
 
@@ -490,7 +489,7 @@ const Husqvarna272Landing = () => {
         <div className="border-t border-gray-800">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <p>&copy; {new Date().getFullYear()} Sevco Machinery. All rights reserved.</p>
-            <div className="flex gap-5"><Link to="/privacy" className="hover:text-white">Privacy</Link><Link to="/terms" className="hover:text-white">Terms</Link></div>
+            <div className="flex gap-5"><a href={`${shopBaseUrl}/privacy`} className="hover:text-white">Privacy</a><a href={`${shopBaseUrl}/terms`} className="hover:text-white">Terms</a></div>
           </div>
         </div>
       </footer>

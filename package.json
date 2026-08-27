@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:husqvarna": "vite --config vite.husqvarna.config.js",
     "build": "vite build",
+    "build:husqvarna": "vite build --config vite.husqvarna.config.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "check": "npm run lint && npm run build"
